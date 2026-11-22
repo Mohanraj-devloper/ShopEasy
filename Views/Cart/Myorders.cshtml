@@ -1,0 +1,22 @@
+﻿@model List<ShopEasy.Models.Order>
+
+<h2>My Orders</h2>
+
+@if (!Model.Any())
+{
+    <p>இன்னும் orders இல்ல.</p>
+}
+else
+{
+    <table class="table">
+        <tr><th>Order #</th><th>Date</th><th>Total</th></tr>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td>@o.Id</td>
+                <td>@o.OrderDate.ToString("dd-MM-yyyy hh:mm tt")</td>
+                <td>₹@o.TotalAmount</td>
+            </tr>
+        }
+    </table>
+}

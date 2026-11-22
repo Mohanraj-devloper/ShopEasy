@@ -2,7 +2,43 @@
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+
+@model IEnumerable<ShopEasy.Models.Product>
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="p-5 mb-4 text-white rounded-3" style="background:linear-gradient(135deg,#0d6efd,#6610f2);">
+    <h1 class="display-5 fw-bold">Welcome to ShopEasy</h1>
+    <p class="fs-5">Mobiles, Laptops and Accessories at the best prices</p>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-light btn-lg">Shop Now</a>
+</div>
+
+<div class="row text-center mb-4">
+    <div class="col-md-4"><h5>Fast Delivery</h5><p class="text-muted">Quick delivery to your door</p></div>
+    <div class="col-md-4"><h5>Secure Checkout</h5><p class="text-muted">Safe and easy ordering</p></div>
+    <div class="col-md-4"><h5>Quality Products</h5><p class="text-muted">Genuine products only</p></div>
+</div>
+
+<h3 class="mb-3">Featured Products</h3>
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-6 col-md-3 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="bg-white text-center p-3" style="height:180px;">
+                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "https://placehold.co/300x200?text=No+Image" : item.ImageUrl)"
+                         style="max-height:100%; max-width:100%; object-fit:contain;" alt="@item.Name" />
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title">@item.Name</h6>
+                    <h5 class="text-success">₹@item.Price</h5>
+                </div>
+                <div class="card-footer bg-white">
+                    <a asp-controller="Cart" asp-action="Add" asp-route-id="@item.Id" class="btn btn-sm btn-success w-100">Add to Cart</a>
+                </div>
+            </div>
+        </div>
+    }
 </div>

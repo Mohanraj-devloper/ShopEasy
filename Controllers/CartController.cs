@@ -57,6 +57,7 @@ namespace ShopEasy.Controllers
             return RedirectToAction("Index");
         }
 
+        [Microsoft.AspNetCore.Authorization.Authorize]
         [HttpGet]
         public IActionResult Checkout()
         {
@@ -71,6 +72,8 @@ namespace ShopEasy.Controllers
             if (!cart.Any()) return RedirectToAction("Index");
 
             order.OrderDate = DateTime.Now;
+            order.UserEmail = User.Identity?.Name;
+
             order.TotalAmount = cart.Sum(c => c.Total);
             order.Items = cart.Select(c => new OrderItem
             {
@@ -99,5 +102,16 @@ namespace ShopEasy.Controllers
             if (order == null) return NotFound();
             return View(order);
         }
+        [Microsoft.AspNetCore.Authorization.Authorize]
+        public IActionResult MyOrders()
+        {
+            var email = User.Identity?.Name;
+            var orders = _context.Orders
+                .Where(o => o.UserEmail == email)
+                .OrderByDescending(o => o.OrderDate)
+                .ToList();
+            return View(orders);
+        }
+
     }
 }
