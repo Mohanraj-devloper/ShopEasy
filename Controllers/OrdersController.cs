@@ -31,5 +31,16 @@ namespace ShopEasy.Controllers
             if (order == null) return NotFound();
             return View(order);
         }
+        [HttpPost]
+        public async Task<IActionResult> UpdateStatus(int id, string status)
+        {
+            var order = await _context.Orders.FindAsync(id);
+            if (order == null) return NotFound();
+
+            order.Status = status;
+            await _context.SaveChangesAsync();
+            return RedirectToAction("Details", new { id });
+        }
+
     }
 }

@@ -2,26 +2,53 @@
 
 <h2>My Cart</h2>
 
-@if (!Model.Any())
-{
-    <p>Cart காலியா இருக்கு.</p>
-    <a asp-controller="Products" asp-action="Index" class="btn btn-primary">Shopping செய்ய</a>
-}
-else
-{
-    <table class="table">
+<div id="emptyMsg" style="@(Model.Any() ? "display:none" : "")">
+    <p>Your cart is empty.</p>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-primary">Continue Shopping</a>
+</div>
+
+<div id="cartBox" style="@(Model.Any() ? "" : "display:none")">
+    <table class="table align-middle">
         <tr><th>Product</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr>
         @foreach (var item in Model)
         {
-            <tr>
+            <tr id="row-@item.ProductId">
                 <td>@item.Name</td>
                 <td>₹@item.Price</td>
-                <td>@item.Quantity</td>
-                <td>₹@item.Total</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="changeQty(@item.ProductId, -1)">-</button>
+                    <span id="qty-@item.ProductId" class="mx-2">@item.Quantity</span>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="changeQty(@item.ProductId, 1)">+</button>
+                </td>
+                <td>₹<span id="total-@item.ProductId">@item.Total</span></td>
                 <td><a asp-action="Remove" asp-route-id="@item.ProductId" class="btn btn-sm btn-danger">Remove</a></td>
             </tr>
         }
     </table>
-    <h4>Grand Total: ₹@Model.Sum(i => i.Total)</h4>
+    <h4>Grand Total: ₹<span id="grandTotal">@Model.Sum(i => i.Total)</span></h4>
     <a asp-action="Checkout" class="btn btn-success">Checkout</a>
+</div>
+
+@section Scripts {
+    <script>
+        async function changeQty(id, change) {
+            const body = new URLSearchParams({ id: id, change: change });
+            const res = await fetch('/Cart/UpdateQuantity', { method: 'POST', body: body });
+            if (!res.ok) return;
+            const data = await res.json();
+
+            if (data.removed) {
+                document.getElementById('row-' + id).remove();
+            } else {
+                document.getElementById('qty-' + id).textContent = data.quantity;
+                document.getElementById('total-' + id).textContent = data.itemTotal;
+            }
+            document.getElementById('grandTotal').textContent = data.grandTotal;
+
+            if (data.isEmpty) {
+                document.getElementById('cartBox').style.display = 'none';
+                document.getElementById('emptyMsg').style.display = '';
+            }
+        }
+    </script>
 }

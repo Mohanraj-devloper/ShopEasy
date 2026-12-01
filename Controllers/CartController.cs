@@ -112,6 +112,27 @@ namespace ShopEasy.Controllers
                 .ToList();
             return View(orders);
         }
+        [HttpPost]
+        public IActionResult UpdateQuantity(int id, int change)
+        {
+            var cart = GetCart();
+            var item = cart.FirstOrDefault(c => c.ProductId == id);
+            if (item == null) return NotFound();
 
+            item.Quantity += change;
+            var removed = item.Quantity <= 0;
+            if (removed) cart.Remove(item);
+
+            SaveCart(cart);
+
+            return Json(new
+            {
+                removed,
+                quantity = removed ? 0 : item.Quantity,
+                itemTotal = removed ? 0 : item.Total,
+                grandTotal = cart.Sum(c => c.Total),
+                isEmpty = !cart.Any()
+            });
+        }
     }
 }

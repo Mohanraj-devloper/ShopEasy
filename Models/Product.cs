@@ -8,6 +8,7 @@
         public decimal Price { get; set; }
         public String? ImageUrl { get; set; }
         public int Stock {  get; set; }
+        public string? Category { get; set; }
 
     }
 }

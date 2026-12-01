@@ -16,6 +16,15 @@
         </tr>
     }
 </table>
-
+<form asp-action="UpdateStatus" method="post" class="mb-3" style="max-width:300px">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <label class="form-label">Order Status</label>
+    <select name="status" class="form-select mb-2">
+        <option selected="@(Model.Status == "Pending")">Pending</option>
+        <option selected="@(Model.Status == "Shipped")">Shipped</option>
+        <option selected="@(Model.Status == "Delivered")">Delivered</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Update</button>
+</form>
 <h4>Total: ₹@Model.TotalAmount</h4>
 <a asp-action="Index" class="btn btn-secondary">Back</a>

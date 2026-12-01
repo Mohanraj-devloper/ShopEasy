@@ -15,7 +15,14 @@
     }
 
 </div>
-
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-sm @(string.IsNullOrEmpty((string?)ViewData["Category"]) ? "btn-dark" : "btn-outline-dark")">All</a>
+    @foreach (var c in (List<string>)ViewData["Categories"]!)
+    {
+        <a asp-action="Index" asp-route-category="@c"
+           class="btn btn-sm @((string?)ViewData["Category"] == c ? "btn-dark" : "btn-outline-dark")">@c</a>
+    }
+</div>
 <form asp-action="Index" method="get" class="row g-2 mb-4">
     <div class="col-md-5">
         <input type="text" name="search" value="@ViewData["Search"]" class="form-control" placeholder="Product தேடுங்க..." />

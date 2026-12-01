@@ -20,12 +20,15 @@ public class ProductsController : Controller
     //{
     //    return View(await _context.Products.ToListAsync());
     //}
-    public async Task<IActionResult> Index(string? search, string? sort)
+    public async Task<IActionResult> Index(string? search, string? sort, string? category)
     {
         var products = from p in _context.Products select p;
 
         if (!string.IsNullOrEmpty(search))
             products = products.Where(p => p.Name.Contains(search));
+
+        if (!string.IsNullOrEmpty(category))
+            products = products.Where(p => p.Category == category);
 
         products = sort switch
         {
@@ -36,6 +39,12 @@ public class ProductsController : Controller
 
         ViewData["Search"] = search;
         ViewData["Sort"] = sort;
+        ViewData["Category"] = category;
+        ViewData["Categories"] = await _context.Products
+            .Where(p => p.Category != null)
+            .Select(p => p.Category!)
+            .Distinct()
+            .ToListAsync();
         return View(await products.ToListAsync());
     }
 
@@ -69,7 +78,7 @@ public class ProductsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Name,Description,Price,ImageUrl,Stock")] Product product)
+    public async Task<IActionResult> Create([Bind("Id,Name,Description,Price,ImageUrl,Stock,Category")] Product product)
     {
         if (ModelState.IsValid)
         {
@@ -102,7 +111,7 @@ public class ProductsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Description,Price,ImageUrl,Stock")] Product product)
+    public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Description,Price,ImageUrl,Stock,Category")] Product product)
     {
         if (id != product.Id)
         {

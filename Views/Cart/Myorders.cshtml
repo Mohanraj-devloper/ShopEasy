@@ -4,18 +4,33 @@
 
 @if (!Model.Any())
 {
-    <p>இன்னும் orders இல்ல.</p>
+    <p>You have no orders yet.</p>
 }
 else
 {
     <table class="table">
-        <tr><th>Order #</th><th>Date</th><th>Total</th></tr>
+        <tr><th>Order #</th><th>Date</th><th>Total</th><th>Status</th><th>Status</th></tr>
         @foreach (var o in Model)
         {
             <tr>
                 <td>@o.Id</td>
                 <td>@o.OrderDate.ToString("dd-MM-yyyy hh:mm tt")</td>
                 <td>₹@o.TotalAmount</td>
+                <th>Status</th>
+                <td>
+                    @if (o.Status == "Delivered")
+                    {
+                        <span class="badge bg-success">Delivered</span>
+                    }
+                    else if (o.Status == "Shipped")
+                    {
+                        <span class="badge bg-primary">Shipped</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    }
+                </td>
             </tr>
         }
     </table>
